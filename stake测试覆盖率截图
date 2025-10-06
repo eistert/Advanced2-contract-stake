@@ -1,0 +1,67 @@
+## 测试覆盖率命令及截图
+
+```
+eistert@eistert stake-contract % npm run coverage
+
+> MetaNode-contract@1.0.0 coverage
+> hardhat coverage --testfiles 'test/**/*.spec.js' --temp artifacts-coverage
+
+
+Version
+=======
+> solidity-coverage: v0.8.16
+
+Instrumenting for coverage...
+=============================
+
+> MetaNode.sol
+> MetaNodeStake.sol
+
+Compilation:
+============
+
+Compiled 29 Solidity files successfully (evm target: paris).
+
+Network Info
+============
+> HardhatEVM: v2.26.3
+> network:    hardhat
+
+
+
+  MetaNodeStake (end-to-end) - Coverage boosted
+    Core flows: deposit / unstake / withdraw / claim
+      ✔ ETH 池：depositETH (兼容两种命名) → accumulate → claim → unstake → withdraw
+      ✔ ERC20 池（稳定版）：先断言 pending > 0 → claim 增加或持平 → unstake → withdraw
+      ✔ claim 在奖励不足时，不应 revert（_safeMetaNodeTransfer 尽量给）
+    Admin / math edges / pause switches
+      ✔ updatePool 在 stSupply=0 时只推进 lastRewardBlock，不增加 acc
+      ✔ getMultiplier：行为校验（合法等于 0 / 部分重叠 / 超出 end 被裁剪）
+      ✔ setPoolWeight / setMetaNodePerBlock / pause & unpause claim/withdraw
+    Extra branches & loops (boost coverage)
+      ✔ massUpdatePools: 多池时能安全执行且更新 acc
+      ✔ addPool 参数校验：已有池时禁止 address(0)，锁定期为 0 应 revert
+      ✔ withdraw: 多条 unstake 请求的前缀删除逻辑
+      ✔ setPoolWeight: 权重为0应 revert
+      ✔ getMultiplier: 完全在 start 之前（根据实现应 revert 或返回0）
+      ✔ withdraw 无可提现路径（amount=0 但事件仍触发）
+
+
+  12 passing (423ms)
+
+--------------------|----------|----------|----------|----------|----------------|
+File                |  % Stmts | % Branch |  % Funcs |  % Lines |Uncovered Lines |
+--------------------|----------|----------|----------|----------|----------------|
+ contracts/         |    80.41 |    48.92 |    75.76 |    80.31 |                |
+  MetaNode.sol      |      100 |      100 |      100 |      100 |                |
+  MetaNodeStake.sol |    80.27 |    48.92 |       75 |    80.21 |... 809,852,872 |
+--------------------|----------|----------|----------|----------|----------------|
+All files           |    80.41 |    48.92 |    75.76 |    80.31 |                |
+--------------------|----------|----------|----------|----------|----------------|
+
+> Istanbul reports written to ./coverage/ and ./coverage.json
+```
+
+## 截图
+
+![stake测试覆盖率截图](image.png)

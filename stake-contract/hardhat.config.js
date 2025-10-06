@@ -1,6 +1,7 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
 require("@openzeppelin/hardhat-upgrades");
+require("solidity-coverage");                 // ← 覆盖率插件
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
